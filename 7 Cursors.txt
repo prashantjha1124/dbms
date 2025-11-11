@@ -1,0 +1,53 @@
+CREATE DATABASE IF NOT EXISTS db;
+USE db;
+
+DROP TABLE IF EXISTS o_rollcall;
+DROP TABLE IF EXISTS n_rollcall;
+
+CREATE TABLE o_rollcall(
+  roll_no INT,
+  name VARCHAR(20),
+  address VARCHAR(20)
+);
+
+CREATE TABLE n_rollcall(
+  roll_no INT,
+  name VARCHAR(20),
+  address VARCHAR(20)
+);
+
+INSERT INTO o_rollcall VALUES
+(1, 'Kishor', 'Maharashtra'),
+(2, 'omkar', 'tamilnadu'),
+(3, 'pavan', 'hingoli'),
+(4, 'asha', 'gujrat'),
+(5, 'siddhu', 'baramati');
+
+DELIMITER //
+CREATE PROCEDURE p1(IN r1 INT)
+BEGIN
+    DECLARE r2 INT;
+    DECLARE exit_loop BOOLEAN DEFAULT FALSE;
+    DECLARE c1 CURSOR FOR SELECT roll_no FROM o_rollcall WHERE roll_no > r1;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET exit_loop = TRUE;
+
+    OPEN c1;
+    e_loop: LOOP
+        FETCH c1 INTO r2;
+        IF exit_loop THEN
+            CLOSE c1;
+            LEAVE e_loop;
+        END IF;
+        IF NOT EXISTS (SELECT * FROM n_rollcall WHERE roll_no = r2) THEN
+            INSERT INTO n_rollcall SELECT * FROM o_rollcall WHERE roll_no = r2;
+        END IF;
+    END LOOP e_loop;
+END//
+DELIMITER ;
+
+CALL p1(3);
+SELECT * FROM n_rollcall;
+
+INSERT INTO o_rollcall VALUES (6, 'gauri', 'kolhapur');
+CALL p1(4);
+SELECT * FROM n_rollcall;

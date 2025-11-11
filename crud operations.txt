@@ -1,0 +1,44 @@
+use studentDB
+
+db.createCollection("students")
+
+db.students.insertMany([
+  { roll: 1, name: "Pranav", age: 21, branch: "Computer", marks: 85 },
+  { roll: 2, name: "Riya", age: 20, branch: "IT", marks: 78 },
+  { roll: 3, name: "Aman", age: 22, branch: "Mechanical", marks: 90 },
+  { roll: 4, name: "Sneha", age: 21, branch: "Computer", marks: 88 },
+  { roll: 5, name: "Rahul", age: 23, branch: "Civil", marks: 70 }
+])
+
+db.students.find().pretty()
+
+db.students.find({ marks: { $gt: 80 } }).pretty()
+
+db.students.find({ $or: [{ branch: "Computer" }, { branch: "IT" }] }).pretty()
+
+db.students.find({ $and: [{ age: { $gt: 20 } }, { marks: { $gt: 80 } }] }).pretty()
+
+db.students.updateOne(
+  { roll: 2 },
+  { $set: { marks: 82 } }
+)
+
+db.students.save({
+  _id: ObjectId("replace_with_existing_id"),
+  roll: 1,
+  name: "Pranav",
+  age: 21,
+  branch: "Computer",
+  marks: 89,
+  status: "active"
+})
+
+db.students.deleteOne({ roll: 5 })
+
+db.students.countDocuments()
+
+db.students.distinct("branch")
+
+db.students.aggregate([
+  { $group: { _id: "$branch", averageMarks: { $avg: "$marks" } } }
+])

@@ -1,0 +1,23 @@
+CREATE DATABASE db2a;
+
+USE db2a;
+
+CREATE TABLE student(roll_no INT, name VARCHAR(20), address VARCHAR(20));
+
+CREATE TABLE subject(sub_code VARCHAR(20), sub_name VARCHAR(20));
+
+CREATE TABLE marks(roll_no INT, sub_code VARCHAR(10), marks INT);
+
+ALTER TABLE student ADD COLUMN DOB DATE;
+
+ALTER TABLE marks MODIFY COLUMN marks DECIMAL;
+
+ALTER TABLE subject RENAME COLUMN sub_code TO code;
+
+ALTER TABLE subject RENAME TO sub;
+
+DROP TABLE sub;
+
+TRUNCATE TABLE student;
+
+SHOW TABLES;

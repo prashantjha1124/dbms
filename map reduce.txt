@@ -1,0 +1,29 @@
+use shopDB
+
+db.orders.insertMany([
+  { _id: 1, item: "apple", quantity: 5 },
+  { _id: 2, item: "banana", quantity: 10 },
+  { _id: 3, item: "apple", quantity: 15 },
+  { _id: 4, item: "mango", quantity: 20 },
+  { _id: 5, item: "banana", quantity: 5 }
+]);
+
+var mapFunction = function() {
+  emit(this.item, this.quantity);
+};
+
+
+var reduceFunction = function(key, values) {
+  return Array.sum(values);
+};
+
+
+db.orders.mapReduce(
+  mapFunction,
+  reduceFunction,
+  { out: "total_quantity_per_item" }
+);
+
+db.total_quantity_per_item.find().pretty();
+
+

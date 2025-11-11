@@ -1,0 +1,141 @@
+Code:
+package com.example;
+import java.sql.*;
+import java.util.*;
+
+public class MySQLConnectivity {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Connection con = null;
+        Statement stmt = null;
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/db1", "root", "mysql"
+            );
+            stmt = con.createStatement();
+            int ch;
+            do {
+                System.out.println("\n=== MENU ===");
+                System.out.println("1. Insert");
+                System.out.println("2. Select");
+                System.out.println("3. Update");
+                System.out.println("4. Delete");
+                System.out.println("5. Exit");
+                System.out.print("Enter your choice: ");
+                ch = sc.nextInt();
+                switch (ch) {
+                    case 1:
+                        System.out.print("Enter Name: ");
+                        String name = sc.next();
+                        System.out.print("Enter Age: ");
+                        int age = sc.nextInt();
+                        String sqlInsert = "INSERT INTO stud VALUES ('" + name + "'," + age + ")";
+                        stmt.executeUpdate(sqlInsert);
+                        System.out.println("Record Inserted Successfully!");
+                        break;
+                    case 2:
+                        String sqlSelect = "SELECT name, age FROM stud";
+                        ResultSet rs = stmt.executeQuery(sqlSelect);
+                        System.out.println("\n--- Student Records ---");
+                        while (rs.next()) {
+                            String n = rs.getString("name");
+                            int a = rs.getInt("age");
+                            System.out.println("Name: " + n + ", Age: " + a);
+                        }
+                        break;
+                    case 3:
+                        System.out.print("Enter existing name to update: ");
+                        String oldName = sc.next();
+                        System.out.print("Enter new name: ");
+                        String newName = sc.next();
+                        String sqlUpdate = "UPDATE stud SET name='" + newName + "' WHERE name='" + oldName + "'";
+                        stmt.executeUpdate(sqlUpdate);
+                        System.out.println("Record Updated Successfully!");
+                        break;
+                    case 4:
+                        System.out.print("Enter name to delete: ");
+                        String delName = sc.next();
+                        String sqlDelete = "DELETE FROM stud WHERE name='" + delName + "'";
+                        stmt.executeUpdate(sqlDelete);
+                        System.out.println("Record Deleted Successfully!");
+                        break;
+                    case 5:
+                        System.out.println("Exiting Program...");
+                        break;
+                    default:
+                        System.out.println("Invalid Choice! Try Again.");
+                }
+            } while (ch != 5);
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+        }
+        finally {
+            try {
+                if (stmt != null) stmt.close();
+                if (con != null) con.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            sc.close();
+        }
+    }
+}
+
+Terminal Output:
+=== MENU ===
+1. Insert
+2. Select
+3. Update
+4. Delete
+5. Exit
+Enter your choice: 1
+Enter Name: ritika
+Enter Age: 18
+Record Inserted Successfully!
+
+=== MENU ===
+1. Insert
+2. Select
+3. Update
+4. Delete
+5. Exit
+Enter your choice: 2
+--- Student Records ---
+Name: ankita, Age: 20
+Name: kishor, Age: 23
+Name: ritika, Age: 18
+
+=== MENU ===
+1. Insert
+2. Select
+3. Update
+4. Delete
+5. Exit
+Enter your choice: 3
+Enter existing name to update: ankita
+Enter new name: abc
+Record Updated Successfully!
+
+=== MENU ===
+1. Insert
+2. Select
+3. Update
+4. Delete
+5. Exit
+Enter your choice: 4
+Enter name to delete: kishor
+Record Deleted Successfully!
+
+=== MENU ===
+1. Insert
+2. Select
+3. Update
+4. Delete
+5. Exit
+Enter your choice: 5
+Exiting Program...
+
+Database Store:
+

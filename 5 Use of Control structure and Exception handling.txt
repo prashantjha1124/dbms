@@ -1,0 +1,67 @@
+CREATE DATABASE db5;
+USE db5;
+
+CREATE TABLE borrower (
+  rollin INT PRIMARY KEY,
+  name VARCHAR(20),
+  dateofissue DATE,
+  nameofbook VARCHAR(20),
+  status VARCHAR(20)
+);
+
+CREATE TABLE fine (
+  rollno INT,
+  returndate DATE,
+  amount INT,
+  FOREIGN KEY (rollno) REFERENCES borrower(rollin)
+);
+
+INSERT INTO borrower VALUES 
+(1, 'abc', '2017-08-01', 'SEPM', 'PEN'),
+(2, 'xyz', '2017-07-01', 'DBMS', 'PEN'),
+(3, 'pqr', '2017-08-15', 'DBMS', 'PEN');
+
+DELIMITER $
+
+CREATE PROCEDURE calc_fine_lib6(IN roll INT)
+BEGIN
+  DECLARE fine1 INT DEFAULT 0;
+  DECLARE noofdays INT DEFAULT 0;
+  DECLARE issuedate DATE;
+
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION 
+  SELECT 'SQL Exception occurred while processing fine' AS error_message;
+
+  IF (SELECT COUNT(*) FROM borrower WHERE rollin = roll) = 0 THEN
+    SELECT CONCAT('No borrower found for roll number ', roll) AS message;
+  ELSE
+    SELECT dateofissue INTO issuedate 
+    FROM borrower 
+    WHERE rollin = roll;
+
+    SELECT DATEDIFF(CURDATE(), issuedate) INTO noofdays;
+
+    IF noofdays > 15 AND noofdays <= 30 THEN
+      SET fine1 = noofdays * 5;
+    ELSEIF noofdays > 30 THEN
+      SET fine1 = (15 * 5) + ((noofdays - 30) * 50);
+    ELSE
+      SET fine1 = 0;
+    END IF;
+
+    INSERT INTO fine (rollno, returndate, amount)
+    VALUES (roll, CURDATE(), fine1);
+
+    UPDATE borrower 
+    SET status = 'return' 
+    WHERE rollin = roll;
+  END IF;
+END $
+DELIMITER ;
+
+CALL calc_fine_lib6(1)$
+CALL calc_fine_lib6(2)$
+CALL calc_fine_lib6(3)$
+
+SELECT * FROM fine;
+SELECT * FROM borrower;

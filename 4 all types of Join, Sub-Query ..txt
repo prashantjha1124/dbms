@@ -1,0 +1,68 @@
+CREATE DATABASE db4;
+USE db4;
+CREATE TABLE Salesman (
+  Salesman_id INT PRIMARY KEY,
+  name VARCHAR(50),
+  city VARCHAR(40),
+  commission DECIMAL(6,3)
+);
+CREATE TABLE Customers (
+  Customer_id INT PRIMARY KEY,
+  customer_name VARCHAR(60),
+  city VARCHAR(40),
+  grade INT,
+  Salesman_id INT,
+  CONSTRAINT fk_cust_sales FOREIGN KEY (Salesman_id) REFERENCES Salesman(Salesman_id)
+);
+CREATE TABLE Orders (
+  ord_no INT PRIMARY KEY,
+  ord_date DATE,
+  purch_amt DECIMAL(12,2),
+  Customer_id INT,
+  Salesman_id INT,
+  CONSTRAINT fk_ord_cust FOREIGN KEY (Customer_id) REFERENCES Customers(Customer_id),
+  CONSTRAINT fk_ord_sales FOREIGN KEY (Salesman_id) REFERENCES Salesman(Salesman_id)
+);
+INSERT INTO Salesman VALUES
+(5001, 'Rahul Deshmukh', 'Mumbai', 0.120),
+(5002, 'Amit Kumar', 'Delhi', 0.150),
+(5003, 'Sneha Patil', 'Pune', 0.100),
+(5004, 'Ravi Shankar', 'Chennai', 0.130),
+(5005, 'Neha Sharma', 'Hyderabad', 0.140),
+(5006, 'Arjun Singh', 'Delhi', 0.110);
+INSERT INTO Customers VALUES
+(3001, 'Rohit Sharma', 'Mumbai', 200, 5001),
+(3002, 'Virat Kohli', 'Delhi', 300, 5002),
+(3003, 'MS Dhoni', 'Ranchi', 250, 5005),
+(3004, 'KL Rahul', 'Chennai', 100, 5004),
+(3005, 'Shikhar Dhawan', 'Kolkata', 180, 5002),
+(3006, 'Hardik Pandya', 'Delhi', 150, 5006);
+INSERT INTO Orders VALUES
+(70001, DATE '2012-10-10', 15000.00, 3001, 5001),
+(70002, DATE '2012-10-10',  9000.00, 3002, 5002),
+(70003, DATE '2012-10-10', 22000.00, 3005, 5002),
+(70004, DATE '2012-10-11',  3500.00, 3003, 5005),
+(70005, DATE '2012-10-12', 12000.00, 3004, 5004),
+(70006, DATE '2012-10-10',  7500.00, 3006, 5006);
+SELECT c.customer_name AS customer, c.city, s.name AS salesman
+FROM Customers c JOIN Salesman s ON c.city = s.city
+ORDER BY c.city, customer;
+SELECT c.customer_name AS customer, s.name AS salesman, s.city AS salesman_city
+FROM Customers c LEFT JOIN Salesman s ON c.Salesman_id = s.Salesman_id
+ORDER BY customer;
+SELECT o.ord_no, o.ord_date, o.purch_amt, c.customer_name, c.city AS customer_city, s.name AS salesman, s.city AS salesman_city
+FROM Orders o
+JOIN Customers c ON o.Customer_id = c.Customer_id
+JOIN Salesman s ON o.Salesman_id = s.Salesman_id
+WHERE c.city <> s.city
+ORDER BY o.ord_no;
+SELECT ord_no, ord_date, purch_amt, Customer_id, Salesman_id
+FROM Orders
+WHERE purch_amt > (
+  SELECT AVG(purch_amt) FROM Orders WHERE ord_date = DATE '2012-10-10'
+)
+ORDER BY purch_amt DESC;
+SELECT o.ord_no, o.ord_date, o.purch_amt, s.name AS salesman, s.city
+FROM Orders o JOIN Salesman s ON o.Salesman_id = s.Salesman_id
+WHERE s.city = 'Delhi'
+ORDER BY o.ord_no;

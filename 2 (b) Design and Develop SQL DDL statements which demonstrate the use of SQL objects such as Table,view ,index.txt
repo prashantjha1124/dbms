@@ -1,0 +1,47 @@
+CREATE DATABASE db2b;
+
+USE db2b;
+
+CREATE TABLE student(
+    roll_no INT,
+    name VARCHAR(20),
+    address VARCHAR(20)
+);
+
+CREATE TABLE subject(
+    sub_code VARCHAR(20),
+    sub_name VARCHAR(20)
+);
+
+CREATE TABLE marks(
+    roll_no INT,
+    sub_code VARCHAR(10),
+    marks INT
+);
+
+INSERT INTO student VALUES
+(1, 'Rahul', 'Delhi'),
+(2, 'Priya', 'Mumbai'),
+(3, 'Amit', 'Kolkata');
+
+INSERT INTO subject VALUES
+('S101', 'Math'),
+('S102', 'Science'),
+('S103', 'English');
+
+INSERT INTO marks VALUES
+(1, 'S101', 85),
+(1, 'S102', 78),
+(2, 'S101', 90),
+(2, 'S103', 88),
+(3, 'S102', 75),
+(3, 'S103', 80);
+
+CREATE VIEW subject_view AS 
+SELECT sub_code, sub_name FROM subject;
+
+SELECT * FROM subject_view;
+
+CREATE INDEX idx_sub_code ON marks(sub_code);
+
+SHOW INDEX FROM marks;

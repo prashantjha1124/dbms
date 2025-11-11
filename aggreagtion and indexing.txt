@@ -1,0 +1,31 @@
+use salesDB
+
+db.sales.insertMany([
+  { _id: 1, item: "Laptop", category: "Electronics", price: 60000, quantity: 2 },
+  { _id: 2, item: "Mouse", category: "Electronics", price: 800, quantity: 5 },
+  { _id: 3, item: "Chair", category: "Furniture", price: 1500, quantity: 3 },
+  { _id: 4, item: "Table", category: "Furniture", price: 3000, quantity: 2 },
+  { _id: 5, item: "Headphones", category: "Electronics", price: 2000, quantity: 4 }
+])
+
+db.sales.find().pretty()
+
+db.sales.aggregate([
+  { $group: { _id: "$category", totalAmount: { $sum: { $multiply: ["$price", "$quantity"] } } } }
+])
+
+db.sales.aggregate([
+  { $group: { _id: "$category", avgPrice: { $avg: "$price" } } }
+])
+
+db.sales.aggregate([
+  { $sort: { price: -1 } }
+])
+
+db.sales.createIndex({ category: 1 })
+
+db.sales.createIndex({ price: -1 })
+
+db.sales.getIndexes()
+
+db.sales.find({ category: "Electronics" }).explain("executionStats")
